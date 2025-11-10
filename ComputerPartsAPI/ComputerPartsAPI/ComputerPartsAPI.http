@@ -1,0 +1,6 @@
+@ComputerPartsAPI_HostAddress = http://localhost:5187
+
+GET {{ComputerPartsAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

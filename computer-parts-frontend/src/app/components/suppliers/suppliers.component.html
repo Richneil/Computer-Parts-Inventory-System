@@ -1,0 +1,125 @@
+<div class="container-fluid mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-truck me-2"></i>Suppliers</h2>
+    <button class="btn btn-primary" (click)="openAddModal()">
+      <i class="fas fa-plus me-2"></i>Add Supplier
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Suppliers Table -->
+  <div *ngIf="!loading" class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead class="table-light">
+            <tr>
+              <th>Supplier Name</th>
+              <th>Contact Person</th>
+              <th>Phone</th>
+              <th>Email</th>
+              <th>Address</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let supplier of suppliers">
+              <td><strong>{{ supplier.name }}</strong></td>
+              <td>{{ supplier.contactPerson || 'N/A' }}</td>
+              <td>{{ supplier.phone || 'N/A' }}</td>
+              <td>{{ supplier.email || 'N/A' }}</td>
+              <td>{{ supplier.address || 'N/A' }}</td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <button 
+                    class="btn btn-outline-primary" 
+                    (click)="openEditModal(supplier)">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button 
+                    class="btn btn-outline-danger" 
+                    (click)="deleteSupplier(supplier.supplierId, supplier.name)">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div *ngIf="suppliers.length === 0" class="text-center text-muted py-5">
+          <i class="fas fa-truck fa-3x mb-3"></i>
+          <p>No suppliers found</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal" [class.show]="showModal" [style.display]="showModal ? 'block' : 'none'">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          {{ isEditMode ? 'Edit Supplier' : 'Add Supplier' }}
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Supplier Name *</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              [(ngModel)]="currentSupplier.name">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Contact Person</label>
+            <input 
+              type="text" 
+              class="form-control" 
+              [(ngModel)]="currentSupplier.contactPerson">
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input 
+              type="tel" 
+              class="form-control" 
+              [(ngModel)]="currentSupplier.phone">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input 
+              type="email" 
+              class="form-control" 
+              [(ngModel)]="currentSupplier.email">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Address</label>
+          <textarea 
+            class="form-control" 
+            rows="3" 
+            [(ngModel)]="currentSupplier.address"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="saveSupplier()">
+          {{ isEditMode ? 'Update' : 'Create' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade" [class.show]="showModal" *ngIf="showModal"></div>

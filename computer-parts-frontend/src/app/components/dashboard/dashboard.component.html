@@ -1,0 +1,181 @@
+<div class="container-fluid mt-4">
+  <h2 class="mb-4">
+    <i class="fas fa-chart-line me-2"></i>Dashboard
+  </h2>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!loading">
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+      <div class="col-md-3 mb-3">
+        <div class="card stat-card bg-primary text-white">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="card-subtitle mb-2">Total Products</h6>
+                <h2 class="card-title mb-0">{{ totalProducts }}</h2>
+              </div>
+              <div class="stat-icon">
+                <i class="fas fa-box fa-3x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3">
+        <div class="card stat-card bg-success text-white">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="card-subtitle mb-2">Total Sales</h6>
+                <h2 class="card-title mb-0">{{ stats.totalSales }}</h2>
+              </div>
+              <div class="stat-icon">
+                <i class="fas fa-shopping-cart fa-3x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3">
+        <div class="card stat-card bg-warning text-white">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="card-subtitle mb-2">Low Stock Items</h6>
+                <h2 class="card-title mb-0">{{ lowStockCount }}</h2>
+              </div>
+              <div class="stat-icon">
+                <i class="fas fa-exclamation-triangle fa-3x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-3 mb-3">
+        <div class="card stat-card bg-danger text-white">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="card-subtitle mb-2">Out of Stock</h6>
+                <h2 class="card-title mb-0">{{ outOfStockCount }}</h2>
+              </div>
+              <div class="stat-icon">
+                <i class="fas fa-times-circle fa-3x"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue Stats -->
+    <div class="row mb-4">
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-header bg-info text-white">
+            <h5 class="mb-0"><i class="fas fa-dollar-sign me-2"></i>Total Revenue</h5>
+          </div>
+          <div class="card-body">
+            <h1 class="display-4 text-info">₱{{ stats.totalRevenue.toFixed(2) }}</h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-calendar-day me-2"></i>Today's Revenue</h5>
+          </div>
+          <div class="card-body">
+            <h1 class="display-4 text-success">₱{{ stats.todayRevenue.toFixed(2) }}</h1>
+            <p class="text-muted mb-0">Sales today: {{ stats.todaySales }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Alerts & Low Stock Products -->
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-header bg-warning text-white">
+            <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Recent Stock Alerts</h5>
+          </div>
+          <div class="card-body">
+            <div *ngIf="recentAlerts.length === 0" class="text-center text-muted py-3">
+              <i class="fas fa-check-circle fa-3x mb-2"></i>
+              <p>No stock alerts - All good!</p>
+            </div>
+            <ul class="list-group list-group-flush" *ngIf="recentAlerts.length > 0">
+              <li class="list-group-item" *ngFor="let alert of recentAlerts">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>{{ alert.productName }}</strong>
+                    <br>
+                    <small class="text-muted">{{ alert.alertMessage }}</small>
+                  </div>
+                  <span class="badge" [ngClass]="getStockBadgeClass(alert.status)">
+                    {{ alert.status }}
+                  </span>
+                </div>
+              </li>
+            </ul>
+            <div class="card-footer" *ngIf="recentAlerts.length > 0">
+              <a routerLink="/stock-alerts" class="btn btn-sm btn-warning">
+                View All Alerts <i class="fas fa-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <div class="card">
+          <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="fas fa-boxes me-2"></i>Low Stock Products</h5>
+          </div>
+          <div class="card-body">
+            <div *ngIf="lowStockProducts.length === 0" class="text-center text-muted py-3">
+              <i class="fas fa-check-circle fa-3x mb-2"></i>
+              <p>All products are well stocked!</p>
+            </div>
+            <ul class="list-group list-group-flush" *ngIf="lowStockProducts.length > 0">
+              <li class="list-group-item" *ngFor="let product of lowStockProducts">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>{{ product.name }}</strong>
+                    <br>
+                    <small class="text-muted">Category: {{ product.categoryName }}</small>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge" [ngClass]="getStockBadgeClass(product.stockStatus)">
+                      {{ product.quantityInStock }} units
+                    </span>
+                    <br>
+                    <small class="text-muted">Reorder: {{ product.reorderLevel }}</small>
+                  </div>
+                </div>
+              </li>
+            </ul>
+            <div class="card-footer" *ngIf="lowStockProducts.length > 0">
+              <a routerLink="/products" class="btn btn-sm btn-danger">
+                View All Products <i class="fas fa-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

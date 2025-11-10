@@ -1,0 +1,55 @@
+<div class="container-fluid mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-exclamation-triangle me-2"></i>Stock Alerts</h2>
+    <button class="btn btn-primary" (click)="refreshAlerts()">
+      <i class="fas fa-sync-alt me-2"></i>Refresh
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="!loading">
+    <div *ngIf="alerts.length === 0" class="alert alert-success text-center py-5">
+      <i class="fas fa-check-circle fa-3x mb-3"></i>
+      <h4>All Good!</h4>
+      <p>No stock alerts at this time. All products are well stocked.</p>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 mb-3" *ngFor="let alert of alerts">
+        <div class="alert" [ngClass]="getAlertClass(alert.status)">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h5 class="alert-heading">
+                <i class="fas" [ngClass]="getIconClass(alert.status)"></i>
+                {{ alert.productName }}
+              </h5>
+              <p class="mb-2"><strong>{{ alert.alertMessage }}</strong></p>
+              <div class="d-flex gap-3">
+                <span>
+                  <i class="fas fa-boxes me-1"></i>
+                  Current: <strong>{{ alert.currentStock }}</strong>
+                </span>
+                <span>
+                  <i class="fas fa-redo me-1"></i>
+                  Reorder Level: <strong>{{ alert.reorderLevel }}</strong>
+                </span>
+              </div>
+            </div>
+            <button 
+              class="btn btn-sm btn-outline-primary" 
+              (click)="viewProduct(alert.productId)">
+              <i class="fas fa-edit me-1"></i>Update Stock
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

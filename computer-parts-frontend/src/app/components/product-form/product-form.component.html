@@ -1,0 +1,152 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">
+            <i class="fas fa-box me-2"></i>
+            {{ isEditMode ? 'Edit Product' : 'Add New Product' }}
+          </h4>
+        </div>
+        <div class="card-body">
+          <!-- Loading -->
+          <div *ngIf="loading" class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+          </div>
+
+          <!-- Form -->
+          <form *ngIf="!loading" (ngSubmit)="onSubmit()">
+            <div class="row mb-3">
+              <div class="col-md-8">
+                <label class="form-label">Product Name *</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  [(ngModel)]="product.name" 
+                  name="name"
+                  required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">SKU</label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  [(ngModel)]="product.sku" 
+                  name="sku">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Description</label>
+              <textarea 
+                class="form-control" 
+                rows="3" 
+                [(ngModel)]="product.description" 
+                name="description"></textarea>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Category *</label>
+                <select 
+                  class="form-select" 
+                  [(ngModel)]="product.categoryId" 
+                  name="categoryId"
+                  required>
+                  <option [ngValue]="0">Select Category</option>
+                  <option *ngFor="let category of categories" [ngValue]="category.categoryId">
+                    {{ category.name }}
+                  </option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Supplier</label>
+                <select 
+                  class="form-select" 
+                  [(ngModel)]="product.supplierId" 
+                  name="supplierId">
+                  <option [ngValue]="undefined">No Supplier</option>
+                  <option *ngFor="let supplier of suppliers" [ngValue]="supplier.supplierId">
+                    {{ supplier.name }}
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Cost Price (₱) *</label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  [(ngModel)]="product.costPrice" 
+                  name="costPrice"
+                  step="0.01"
+                  required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Selling Price (₱) *</label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  [(ngModel)]="product.sellingPrice" 
+                  name="sellingPrice"
+                  step="0.01"
+                  required>
+              </div>
+            </div>
+
+            <!-- Profit Calculation -->
+            <div class="alert alert-info mb-3" *ngIf="product.costPrice > 0 && product.sellingPrice > 0">
+              <strong>Profit per unit:</strong> ₱{{ calculateProfit().toFixed(2) }}
+              <br>
+              <strong>Profit margin:</strong> {{ calculateProfitMargin().toFixed(2) }}%
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <label class="form-label">Quantity in Stock *</label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  [(ngModel)]="product.quantityInStock" 
+                  name="quantityInStock"
+                  required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Reorder Level *</label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  [(ngModel)]="product.reorderLevel" 
+                  name="reorderLevel"
+                  required>
+                <small class="text-muted">Alert when stock reaches this level</small>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button 
+                type="button" 
+                class="btn btn-secondary" 
+                (click)="cancel()"
+                [disabled]="submitting">
+                <i class="fas fa-times me-2"></i>Cancel
+              </button>
+              <button 
+                type="submit" 
+                class="btn btn-primary"
+                [disabled]="submitting">
+                <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2"></span>
+                <i *ngIf="!submitting" class="fas fa-save me-2"></i>
+                {{ isEditMode ? 'Update' : 'Create' }} Product
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
